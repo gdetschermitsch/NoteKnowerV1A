@@ -1,0 +1,1758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no"/>
+<title>NoteKnower</title>
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<style>
+  :root{
+    --bg0:#080b10;
+    --bg1:#101722;
+    --panel:#151d2a;
+    --panel2:#0f1520;
+    --text:#eaf2ff;
+    --muted:#8fa1b8;
+    --line:#2b384d;
+    --accent:#7dd3fc;
+    --good:#3cff91;
+    --warn:#ffd166;
+    --mid:#ff8440;
+    --bad:#ff4d6d;
+    --bgGlow1:#7dd3fc;
+    --bgGlow2:#3cff91;
+    --topbarBg:#05080d;
+    --buttonBg:#151d2a;
+    --buttonGlow:#7dd3fc;
+    --activeButton:#3cff91;
+    --tunerBgA:#151d2a;
+    --tunerBgB:#090d14;
+    --shadow:#000000;
+    --glassFill:#ffffff;
+    --vizArrow:#7ed34f;
+    --meterTicks:#eaf2ff;
+    --nodeFill:#151d2a;
+    --nodeStroke:#eaf2ff;
+    --activeText:#061015;
+    --hubFill:#ffffff;
+    --orbHighlight:#ffffff;
+    --orbCore:#d9f6ff;
+    --orbDark:#04080d;
+    --readoutGlow:#7dd3fc;
+    --needleBase:#7dd3fc;
+    --needleHub:#d9f6ff;
+    --levelTrack:#ffffff;
+    --levelStart:#7dd3fc;
+    --levelEnd:#3cff91;
+    --overlayBg:#000000;
+    --modalTop:#151d2a;
+    --modalBottom:#080b10;
+    --settingsSectionBg:#ffffff;
+    --settingsGroupBg:#000000;
+    --settingsRowBg:#000000;
+    --canvasGuide:#ffffff;
+    --canvasHalo:#7dd3fc;
+    --canvasHalo2:#3cff91;
+    --ringGlass:#ffffff;
+    --needleCore:#ffffff;
+    --orbBeamStart:#ffffff;
+    --homeFill:#ffffff;
+    --homeStroke:#ffffff;
+    --scrollbarTrack:#0f1520;
+    --scrollbarThumb:#7dd3fc;
+    --scrollbarThumbHover:#3cff91;
+  }
+  *{box-sizing:border-box}
+  html,body{
+    margin:0;
+    min-height:100%;
+    width:100%;
+    -webkit-text-size-adjust:100%;
+    text-size-adjust:100%;
+    background:
+      radial-gradient(circle at 50% 18%, color-mix(in srgb, var(--bgGlow1) 16%, transparent), transparent 30%),
+      radial-gradient(circle at 50% 110%, color-mix(in srgb, var(--bgGlow2) 8%, transparent), transparent 34%),
+      linear-gradient(180deg,var(--bg1),var(--bg0));
+    color:var(--text);
+    font-family:Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Arial, sans-serif;
+    overflow-x:auto;
+    overflow-y:auto;
+    scrollbar-color:var(--scrollbarThumb) var(--scrollbarTrack);
+    scrollbar-width:thin;
+  }
+  body{
+    min-width:360px;
+    min-height:100svh;
+    overscroll-behavior-y:none;
+    touch-action:manipulation;
+  }
+  body.is-mobile{
+    min-width:0;
+    overflow-x:hidden;
+    -webkit-tap-highlight-color:transparent;
+  }
+  body.is-desktop{
+    min-width:360px;
+  }
+  ::-webkit-scrollbar{
+    width:14px;
+    height:14px;
+  }
+  ::-webkit-scrollbar-track{
+    background:linear-gradient(180deg,color-mix(in srgb, var(--scrollbarTrack) 94%, transparent),color-mix(in srgb, var(--panel2) 96%, transparent));
+    border:1px solid color-mix(in srgb, var(--line) 42%, transparent);
+    border-radius:999px;
+  }
+  ::-webkit-scrollbar-thumb{
+    background:linear-gradient(180deg,color-mix(in srgb, var(--scrollbarThumb) 94%, transparent),color-mix(in srgb, var(--scrollbarThumb) 48%, var(--panel2)));
+    border:3px solid color-mix(in srgb, var(--scrollbarTrack) 96%, transparent);
+    border-radius:999px;
+    box-shadow:0 0 12px color-mix(in srgb, var(--scrollbarThumb) 36%, transparent);
+  }
+  ::-webkit-scrollbar-thumb:hover{
+    background:linear-gradient(180deg,color-mix(in srgb, var(--scrollbarThumbHover) 94%, transparent),color-mix(in srgb, var(--scrollbarThumbHover) 46%, var(--panel2)));
+    box-shadow:0 0 16px color-mix(in srgb, var(--scrollbarThumbHover) 44%, transparent);
+  }
+  ::-webkit-scrollbar-corner{
+    background:var(--scrollbarTrack);
+  }
+  .topbar{
+    height:62px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 18px 0 24px;
+    border-bottom:1px solid color-mix(in srgb, var(--line) 65%, transparent);
+    background:color-mix(in srgb, var(--topbarBg) 56%, transparent);
+    backdrop-filter:blur(18px);
+  }
+  .brand{
+    display:flex;
+    align-items:baseline;
+    gap:12px;
+    letter-spacing:.02em;
+  }
+  .brand h1{
+    margin:0;
+    font-size:22px;
+    font-weight:800;
+  }
+  .brand span{
+    color:var(--muted);
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.16em;
+  }
+  .controls{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .crux-brand{
+    font-size:12px;
+    font-weight:700;
+    color:var(--muted);
+    white-space:nowrap;
+  }
+  button,select{
+    height:36px;
+    min-height:36px;
+    border-radius:12px;
+    border:1px solid color-mix(in srgb, var(--line) 65%, transparent);
+    background:color-mix(in srgb, var(--buttonBg) 90%, transparent);
+    color:var(--text);
+    padding:0 12px;
+    outline:none;
+    font:inherit;
+  }
+  button:focus-visible, select:focus-visible, input:focus-visible{
+    outline:3px solid color-mix(in srgb, var(--accent) 72%, transparent);
+    outline-offset:3px;
+  }
+  button{
+    cursor:pointer;
+    font-weight:800;
+    background:linear-gradient(180deg,color-mix(in srgb, var(--buttonGlow) 25%, transparent),color-mix(in srgb, var(--buttonGlow) 9%, transparent));
+  }
+  button.active{
+    background:linear-gradient(180deg,color-mix(in srgb, var(--activeButton) 32%, transparent),color-mix(in srgb, var(--activeButton) 10%, transparent));
+    border-color:color-mix(in srgb, var(--activeButton) 55%, transparent);
+  }
+  select{
+    width:min(310px,35vw);
+  }
+  main{
+    min-height:calc(100vh - 62px);
+    display:grid;
+    place-items:center;
+    padding:22px;
+  }
+  .tuner{
+    position:relative;
+    width:min(980px,96vw);
+    border:1px solid color-mix(in srgb, var(--line) 55%, transparent);
+    border-radius:34px;
+    background:
+      linear-gradient(180deg,color-mix(in srgb, var(--tunerBgA) 82%, transparent),color-mix(in srgb, var(--tunerBgB) 90%, transparent)),
+      linear-gradient(180deg,var(--panel),var(--panel2));
+    box-shadow:0 30px 90px color-mix(in srgb, var(--shadow) 45%, transparent), inset 0 1px 0 color-mix(in srgb, var(--glassFill) 8%, transparent);
+    padding:36px 36px 30px;
+  }
+  .readout{
+    text-align:center;
+    min-height:34px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    pointer-events:none;
+  }
+  .note{
+    font-size:clamp(48px,7vw,86px);
+    line-height:.86;
+    font-weight:900;
+    letter-spacing:-.08em;
+    text-shadow:0 0 40px color-mix(in srgb, var(--readoutGlow) 20%, transparent);
+  }
+  .octave{
+    font-size:.34em;
+    letter-spacing:-.03em;
+    color:var(--muted);
+    margin-left:8px;
+  }
+  .sub{
+    margin-top:8px;
+    color:var(--muted);
+    font-size:17px;
+  }
+  .meterWrap{
+    position:relative;
+    width:100%;
+    height:440px;
+    margin-top:18px;
+  }
+  canvas{
+    display:block;
+    width:100%;
+    height:100%;
+  }
+  .needle{
+    position:absolute;
+    left:50%;
+    bottom:42px;
+    width:4px;
+    height:332px;
+    transform-origin:50% 100%;
+    transform:translateX(-50%) rotate(0deg);
+    background:linear-gradient(180deg,color-mix(in srgb, var(--glassFill) 20%, transparent),var(--needleBase) 16%, var(--needleBase));
+    border-radius:999px;
+    box-shadow:0 0 28px color-mix(in srgb, var(--needleBase) 42%, transparent);
+    transition:transform 90ms linear, background 100ms linear, box-shadow 100ms linear;
+  }
+  .needle::after{
+    content:"";
+    position:absolute;
+    left:50%;
+    bottom:-14px;
+    width:30px;
+    height:30px;
+    transform:translateX(-50%);
+    border-radius:999px;
+    background:var(--needleHub);
+    box-shadow:0 0 28px color-mix(in srgb, var(--needleBase) 70%, transparent);
+  }
+  .statusRow{
+    display:grid;
+    grid-template-columns:1fr auto 1fr;
+    align-items:center;
+    gap:16px;
+    margin-top:8px;
+  }
+  .pill{
+    border:1px solid color-mix(in srgb, var(--line) 52%, transparent);
+    background:color-mix(in srgb, var(--panel2) 72%, transparent);
+    border-radius:999px;
+    padding:10px 16px;
+    color:var(--muted);
+    font-size:14px;
+  }
+  .noteIndicator{
+    display:inline-block;
+    min-width:42px;
+    color:var(--text);
+    font-weight:900;
+    letter-spacing:.02em;
+    text-shadow:0 0 14px color-mix(in srgb, var(--readoutGlow) 32%, transparent);
+  }
+  .left .noteIndicator{
+    margin-right:10px;
+  }
+  .right .noteIndicator{
+    margin-left:10px;
+  }
+  .cents{
+    font-weight:900;
+    font-size:30px;
+    min-width:118px;
+    text-align:center;
+  }
+  .left{text-align:right}
+  .right{text-align:left}
+  .vizArrow{
+    position:absolute;
+    top:30px;
+    width:62px;
+    height:62px;
+    border-radius:16px;
+    border:4px solid color-mix(in srgb, var(--vizArrow) 90%, transparent);
+    background:color-mix(in srgb, var(--vizArrow) 7%, transparent);
+    color:color-mix(in srgb, var(--vizArrow) 96%, transparent);
+    font-size:42px;
+    line-height:1;
+    font-weight:900;
+    display:grid;
+    place-items:center;
+    box-shadow:0 0 18px color-mix(in srgb, var(--vizArrow) 22%, transparent), inset 0 0 14px color-mix(in srgb, var(--vizArrow) 8%, transparent);
+    z-index:5;
+  }
+  body.is-desktop .vizArrow:hover{
+    background:color-mix(in srgb, var(--vizArrow) 16%, transparent);
+    box-shadow:0 0 25px color-mix(in srgb, var(--vizArrow) 36%, transparent), inset 0 0 18px color-mix(in srgb, var(--vizArrow) 12%, transparent);
+  }
+  .vizLeft{left:34px;}
+  .vizRight{right:34px;}
+
+  .hint{
+    text-align:center;
+    color:var(--muted);
+    margin-top:18px;
+    font-size:13px;
+  }
+  .level{
+    width:100%;
+    height:8px;
+    background:color-mix(in srgb, var(--levelTrack) 7%, transparent);
+    border-radius:999px;
+    margin-top:18px;
+    overflow:hidden;
+  }
+  .level > div{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,var(--levelStart),var(--levelEnd));
+    border-radius:inherit;
+    transition:width 80ms linear;
+  }
+
+  .settingsBtn{
+    min-width:42px;
+    font-size:18px;
+    padding:0 11px;
+  }
+  .settingsOverlay{
+    position:fixed;
+    inset:0;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:18px;
+    background:color-mix(in srgb, var(--overlayBg) 48%, transparent);
+    backdrop-filter:blur(10px);
+    z-index:50;
+  }
+  .settingsOverlay.open{display:flex;}
+  .settingsPanel{
+    width:min(760px,96vw);
+    max-height:min(86vh,820px);
+    overflow:auto;
+    scrollbar-color:var(--scrollbarThumb) var(--scrollbarTrack);
+    scrollbar-width:thin;
+    border:1px solid color-mix(in srgb, var(--glassFill) 13%, transparent);
+    border-radius:26px;
+    background:linear-gradient(180deg,color-mix(in srgb, var(--modalTop) 98%, transparent),color-mix(in srgb, var(--modalBottom) 98%, transparent));
+    box-shadow:0 32px 100px color-mix(in srgb, var(--shadow) 60%, transparent), inset 0 1px 0 color-mix(in srgb, var(--glassFill) 8%, transparent);
+    padding:22px;
+  }
+  .settingsHeader{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    margin-bottom:16px;
+  }
+  .settingsHeader h2{margin:0;font-size:24px;}
+  .settingsSection{
+    border:1px solid color-mix(in srgb, var(--line) 50%, transparent);
+    background:color-mix(in srgb, var(--settingsSectionBg) 3.5%, transparent);
+    border-radius:20px;
+    padding:16px;
+    margin-top:14px;
+  }
+  .settingsSection h3{margin:0 0 8px;font-size:16px;}
+  .settingsNote{color:var(--muted);font-size:13px;line-height:1.45;margin:8px 0 14px;}
+  .gateReadout{color:var(--muted);font-size:12px;margin-top:10px;font-weight:800;letter-spacing:.02em;}
+  .calibrateRow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;}
+  .calibrateStatus{color:var(--muted);font-size:12px;font-weight:800;}
+  .rangeRow{display:grid;grid-template-columns:150px 1fr 62px;gap:12px;align-items:center;}
+  input[type="range"]{width:100%;accent-color:var(--accent);}
+  .colorGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+  .colorGroup{border:1px solid color-mix(in srgb, var(--glassFill) 10%, transparent);border-radius:18px;padding:12px;background:color-mix(in srgb, var(--settingsGroupBg) 10%, transparent);}
+  .colorGroup h4{margin:0 0 10px;font-size:13px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;}
+  .colorGroup .colorRow + .colorRow{margin-top:8px;}
+  .colorRow{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid color-mix(in srgb, var(--glassFill) 8%, transparent);border-radius:14px;padding:10px;background:color-mix(in srgb, var(--settingsRowBg) 12%, transparent);}
+  .colorRow label{font-size:13px;color:var(--text);}
+  input[type="color"]{width:44px;height:34px;border:0;border-radius:10px;background:transparent;padding:0;}
+  .settingsActions{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:16px;}
+  .dangerSoft{background:linear-gradient(180deg,color-mix(in srgb, var(--bad) 22%, transparent),color-mix(in srgb, var(--bad) 8%, transparent));}
+  @media (max-width:720px){.rangeRow{grid-template-columns:1fr}.colorGrid{grid-template-columns:1fr}.settingsPanel{padding:16px}}
+
+  body.is-mobile .topbar{
+    padding-left:calc(12px + env(safe-area-inset-left));
+    padding-right:calc(12px + env(safe-area-inset-right));
+  }
+  body.is-mobile button, body.is-mobile select{
+    min-height:44px;
+    border-radius:14px;
+    font-size:16px;
+  }
+  body.is-mobile .controls{
+    gap:8px;
+  }
+  body.is-mobile #allowBtn{
+    flex:0 0 auto;
+    min-width:94px;
+  }
+  body.is-mobile #inputSelect{
+    flex:1 1 auto;
+    min-width:0;
+  }
+  body.is-mobile .settingsBtn{
+    flex:0 0 48px;
+    width:48px;
+    padding:0;
+  }
+  body.is-mobile .tuner{
+    min-height:calc(var(--nk-vh, 1vh) * 100 - 126px - env(safe-area-inset-bottom));
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+  }
+  body.is-mobile .meterWrap{
+    flex:0 0 auto;
+    height:clamp(260px, 48svh, 520px);
+    touch-action:pan-y;
+  }
+  body.is-mobile .vizArrow{
+    touch-action:manipulation;
+    user-select:none;
+    -webkit-user-select:none;
+  }
+  body.is-mobile .hint{
+    padding-bottom:max(0px, env(safe-area-inset-bottom));
+  }
+  body.is-mobile .settingsOverlay{
+    align-items:flex-end;
+    padding:8px;
+    padding-bottom:max(8px, env(safe-area-inset-bottom));
+  }
+  body.is-mobile .settingsPanel{
+    width:100%;
+    max-height:min(92svh, 860px);
+    border-radius:24px 24px 18px 18px;
+  }
+  body.is-mobile .settingsActions button, body.is-mobile .calibrateRow button{
+    width:100%;
+  }
+
+  @media (max-width:720px){
+    .topbar{height:auto; min-height:74px; align-items:flex-start; gap:10px; padding:12px; flex-direction:column}
+    .brand{width:100%; align-items:flex-start; flex-direction:column; gap:2px}
+    .brand h1{font-size:21px}
+    .brand span{font-size:10px}
+    .controls{width:100%; justify-content:flex-end; flex-wrap:nowrap}
+    select{width:100%}
+    main{min-height:calc(100svh - 118px); padding:12px; padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(12px, env(safe-area-inset-right)); padding-bottom:max(12px, env(safe-area-inset-bottom))}
+    .tuner{padding:24px 16px; border-radius:24px}
+    .vizArrow{top:22px;width:48px;height:48px;border-radius:13px;font-size:32px;border-width:3px}
+    .vizLeft{left:18px}
+    .vizRight{right:18px}
+    .meterWrap{height:clamp(250px, 45svh, 420px)}
+    .needle{height:calc(clamp(250px, 45svh, 420px) - 54px); bottom:42px}
+    .statusRow{grid-template-columns:1fr; text-align:center; gap:10px}
+    .left,.right{text-align:center}
+    .pill{padding:9px 12px}
+    .cents{font-size:26px}
+    .sub{font-size:14px}
+    .hint{font-size:12px}
+  }
+
+  @media (max-width:420px){
+    .controls{display:grid; grid-template-columns:auto 1fr auto}
+    .tuner{padding:22px 12px}
+    .vizLeft{left:10px}
+    .vizRight{right:10px}
+    .meterWrap{height:clamp(240px, 43svh, 380px)}
+    .needle{height:calc(clamp(240px, 43svh, 380px) - 54px)}
+  }
+
+  @media (orientation:landscape) and (max-height:560px){
+    body.is-mobile .topbar{min-height:58px; flex-direction:row; align-items:center}
+    body.is-mobile .brand span{display:none}
+    body.is-mobile main{min-height:calc(100svh - 58px); padding-top:8px; padding-bottom:8px}
+    body.is-mobile .tuner{padding:12px 54px; min-height:auto}
+    body.is-mobile .readout{position:absolute; left:70px; right:70px; top:10px; z-index:1}
+    body.is-mobile .note{font-size:44px}
+    body.is-mobile .sub{font-size:12px; margin-top:4px}
+    body.is-mobile .meterWrap{height:calc(100svh - 188px); min-height:190px; margin-top:22px}
+    body.is-mobile .statusRow{grid-template-columns:1fr auto 1fr; gap:8px; margin-top:2px}
+    body.is-mobile .level{margin-top:8px}
+    body.is-mobile .hint{display:none}
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1><img src="src/images/NoteKnowerTitle.png" alt="NoteKnower" class="nk-title-image"></h1>
+    </div>
+    <div class="controls">
+      <div class="crux-brand">© Gage Detschermitsch • CRUXTAIN™</div>
+      <button id="allowBtn">Allow</button>
+      <select id="inputSelect" aria-label="Audio input">
+        <option value="">Audio input</option>
+      </select>
+      <button id="settingsBtn" class="settingsBtn" aria-label="Settings" title="Settings">⚙</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="tuner" aria-label="NoteKnower tuner">
+      <button id="prevViz" class="vizArrow vizLeft" aria-label="Previous visualization">&lt;</button>
+      <button id="nextViz" class="vizArrow vizRight" aria-label="Next visualization">&gt;</button>
+      <div class="readout">
+        <div id="note" class="note" style="display:none">—</div>
+        <div id="sub" class="sub">Press Allow, then play or sing a steady note.</div>
+      </div>
+
+      <div class="meterWrap">
+        <canvas id="meter"></canvas>
+        <div id="needle" class="needle"></div>
+      </div>
+
+      <div class="statusRow">
+        <div id="flatSharpLeft" class="pill left"><span id="currentNoteLeft" class="noteIndicator">—</span><span>flat</span></div>
+        <div id="cents" class="cents">0¢</div>
+        <div id="flatSharpRight" class="pill right"><span>sharp</span><span id="currentNoteRight" class="noteIndicator">—</span></div>
+      </div>
+
+      <div class="level"><div id="levelFill"></div></div>
+      <div id="hint" class="hint">Range: A0–C8 keyboard notes, with exact in-between cents detection.</div>
+    </section>
+  </main>
+
+
+  <div id="settingsOverlay" class="settingsOverlay" role="dialog" aria-modal="true" aria-label="NoteKnower settings">
+    <div class="settingsPanel">
+      <div class="settingsHeader">
+        <h2>Settings</h2>
+        <button id="closeSettingsBtn" aria-label="Close settings">Close</button>
+      </div>
+
+      <section class="settingsSection">
+        <h3>Input sensitivity</h3>
+        <p class="settingsNote">Calibration: first press <strong>Calibrate room noise</strong> and stay silent for a few seconds. Then sing normally and lower Voice Pickup if room noise still triggers activity. Lower values now mean stricter vocal rejection, not merely quieter gain.</p>
+        <div class="rangeRow">
+          <label for="sensitivityRange">Voice pickup</label>
+          <input id="sensitivityRange" type="range" min="0" max="100" step="1" value="50" />
+          <strong id="sensitivityValue">50%</strong>
+        </div>
+        <div class="calibrateRow">
+          <button id="calibrateNoiseBtn" type="button">Calibrate room noise</button>
+          <span id="calibrateStatus" class="calibrateStatus">No room calibration saved yet.</span>
+        </div>
+        <div id="gateReadout" class="gateReadout">Voice gate: —</div>
+      </section>
+
+      <section class="settingsSection">
+        <h3>Color customizer</h3>
+        <p class="settingsNote">Change every major interface and visualization color, including meter ticks, note nodes, orb material, arrows, buttons, panels, glows, and accuracy colors. Save them as a local custom theme on this device/browser.</p>
+        <div id="colorGrid" class="colorGrid"></div>
+        <div class="settingsActions">
+          <button id="saveThemeBtn">Save custom theme</button>
+          <button id="resetThemeBtn" class="dangerSoft">Reset theme</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+<script>
+(() => {
+  "use strict";
+
+  const allowBtn = document.getElementById("allowBtn");
+  const inputSelect = document.getElementById("inputSelect");
+  const noteEl = document.getElementById("note");
+  const subEl = document.getElementById("sub");
+  const centsEl = document.getElementById("cents");
+  const currentNoteLeftEl = document.getElementById("currentNoteLeft");
+  const currentNoteRightEl = document.getElementById("currentNoteRight");
+  const needleEl = document.getElementById("needle");
+  const levelFill = document.getElementById("levelFill");
+  const meter = document.getElementById("meter");
+  const ctx = meter.getContext("2d");
+  const prevVizBtn = document.getElementById("prevViz");
+  const nextVizBtn = document.getElementById("nextViz");
+  const settingsBtn = document.getElementById("settingsBtn");
+  const settingsOverlay = document.getElementById("settingsOverlay");
+  const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+  const sensitivityRange = document.getElementById("sensitivityRange");
+  const sensitivityValue = document.getElementById("sensitivityValue");
+  const calibrateNoiseBtn = document.getElementById("calibrateNoiseBtn");
+  const calibrateStatus = document.getElementById("calibrateStatus");
+  const gateReadout = document.getElementById("gateReadout");
+  const colorGrid = document.getElementById("colorGrid");
+  const saveThemeBtn = document.getElementById("saveThemeBtn");
+  const resetThemeBtn = document.getElementById("resetThemeBtn");
+
+  const MOBILE_QUERY = "(hover: none), (pointer: coarse), (max-width: 720px)";
+  const mobileMedia = window.matchMedia ? window.matchMedia(MOBILE_QUERY) : null;
+  let isMobileInterface = false;
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let touchStartTime = 0;
+
+  const NOTE_NAMES = ["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"];
+  const MIN_MIDI = 21;  // A0
+  const MAX_MIDI = 108; // C8
+
+  let audioCtx = null;
+  let analyser = null;
+  let source = null;
+  let stream = null;
+  let rafId = null;
+  let buffer = null;
+  let sampleRate = 48000;
+
+  let smoothedCents = 0;
+  let smoothedFreq = 0;
+  let lastStableMidi = null;
+  let stableFrames = 0;
+  let lastSeenMidi = null;
+  let silenceFrames = 0;
+
+  const visualizers = ["meter", "compass", "harmonicOrb"];
+  let vizIndex = 0;
+  let currentViz = visualizers[vizIndex];
+  let currentMidiForViz = null;
+  let currentCentsForViz = 0;
+  let currentLevelForViz = 0;
+  let smoothedLevel = 0;
+  let signalGateOpen = false;
+  let gateOpenFrames = 0;
+  let gateClosedFrames = 0;
+  let pitchConfidenceFrames = 0;
+  let calibratingNoise = false;
+  let calibrationSamples = [];
+  let calibrationFrameTarget = 120;
+
+  const SETTINGS_KEY = "noteknower.settings.v16";
+  const DEFAULT_THEME = {
+    bg0:"#080b10", bg1:"#101722", panel:"#151d2a", panel2:"#0f1520",
+    text:"#eaf2ff", muted:"#8fa1b8", line:"#2b384d", accent:"#7dd3fc",
+    good:"#3cff91", warn:"#ffd166", mid:"#ff8440", bad:"#ff4d6d",
+    bgGlow1:"#7dd3fc", bgGlow2:"#3cff91", topbarBg:"#05080d", buttonBg:"#151d2a",
+    buttonGlow:"#7dd3fc", activeButton:"#3cff91", tunerBgA:"#151d2a", tunerBgB:"#090d14",
+    shadow:"#000000", glassFill:"#ffffff", vizArrow:"#7ed34f", meterTicks:"#eaf2ff", meterLabels:"#eaf2ff", canvasLabels:"#eaf2ff",
+    nodeFill:"#151d2a", nodeStroke:"#eaf2ff", activeText:"#061015", hubFill:"#ffffff",
+    orbHighlight:"#ffffff", orbCore:"#d9f6ff", orbDark:"#04080d",
+    readoutGlow:"#7dd3fc", needleBase:"#7dd3fc", needleHub:"#d9f6ff",
+    levelTrack:"#ffffff", levelStart:"#7dd3fc", levelEnd:"#3cff91",
+    overlayBg:"#000000", modalTop:"#151d2a", modalBottom:"#080b10",
+    settingsSectionBg:"#ffffff", settingsGroupBg:"#000000", settingsRowBg:"#000000",
+    canvasGuide:"#ffffff", canvasHalo:"#7dd3fc", canvasHalo2:"#3cff91",
+    ringGlass:"#ffffff", needleCore:"#ffffff", orbBeamStart:"#ffffff",
+    homeFill:"#ffffff", homeStroke:"#ffffff",
+    scrollbarTrack:"#0f1520", scrollbarThumb:"#7dd3fc", scrollbarThumbHover:"#3cff91"
+  };
+  const COLOR_GROUPS = [
+    ["Core interface", [
+      ["bg0","Deep background"], ["bg1","Upper background"], ["bgGlow1","Top background glow"], ["bgGlow2","Bottom background glow"],
+      ["topbarBg","Top bar background"], ["panel","Panel"], ["panel2","Dark panel"], ["tunerBgA","Tuner glass top"], ["tunerBgB","Tuner glass bottom"],
+      ["text","Main text"], ["muted","Muted text"], ["line","Thin divider lines"], ["glassFill","Glass highlights"], ["shadow","Drop shadows"]
+    ]],
+    ["Buttons, controls, and overlays", [
+      ["buttonBg","Button background"], ["buttonGlow","Button glow"], ["activeButton","Active button glow"], ["vizArrow","Visualizer arrows"],
+      ["overlayBg","Settings overlay dim"], ["modalTop","Settings panel top"], ["modalBottom","Settings panel bottom"],
+      ["settingsSectionBg","Settings section fill"], ["settingsGroupBg","Color group fill"], ["settingsRowBg","Color row fill"],
+      ["scrollbarTrack","Scrollbar track"], ["scrollbarThumb","Scrollbar thumb"], ["scrollbarThumbHover","Scrollbar hover"]
+    ]],
+    ["Pitch accuracy colors", [
+      ["accent","Idle / no sound accent"], ["good","Perfect / green"], ["warn","Close / yellow"], ["mid","Medium / orange"], ["bad","Off / red"]
+    ]],
+    ["Meters, readouts, and level bar", [
+      ["readoutGlow","Big note text glow"], ["needleBase","Meter needle color"], ["needleHub","Meter needle hub"],
+      ["levelTrack","Level bar track"], ["levelStart","Level bar start"], ["levelEnd","Level bar end"],
+      ["meterTicks","Meter tick marks"], ["meterLabels","Meter numeric labels"], ["canvasLabels","Canvas note/text labels"], ["canvasGuide","Canvas guide lines"], ["ringGlass","Outer glass rings"], ["needleCore","Needle inner highlight"]
+    ]],
+    ["Visualizer drawing", [
+      ["canvasHalo","Canvas halo primary"], ["canvasHalo2","Canvas halo secondary"],
+      ["nodeFill","Inactive note node fill"], ["nodeStroke","Inactive note node stroke"],
+      ["activeText","Text inside active note nodes"], ["hubFill","Center hubs / resting point"],
+      ["orbBeamStart","Harmonic orb beam start"], ["homeFill","Orb center home fill"], ["homeStroke","Orb center home stroke"],
+      ["orbHighlight","Orb highlight"], ["orbCore","Orb pale core"], ["orbDark","Orb dark rim"]
+    ]]
+  ];
+  const COLOR_FIELDS = COLOR_GROUPS.flatMap(group => group[1]);
+  const COLOR_KEYS = Object.keys(DEFAULT_THEME);
+  let appSettings = { sensitivity: 50, noiseFloor: 0, theme: {...DEFAULT_THEME} };
+
+  function syncViewportHeight(){
+    const visualHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    document.documentElement.style.setProperty("--nk-vh", `${Math.max(1, visualHeight * 0.01)}px`);
+  }
+
+  function detectMobileInterface(){
+    const uaMobile = /Android|iPhone|iPad|iPod|Mobile|Silk|Kindle/i.test(navigator.userAgent || "");
+    const coarse = mobileMedia ? mobileMedia.matches : false;
+    isMobileInterface = !!(uaMobile || coarse || window.innerWidth <= 720);
+    document.body.classList.toggle("is-mobile", isMobileInterface);
+    document.body.classList.toggle("is-desktop", !isMobileInterface);
+    document.body.dataset.interface = isMobileInterface ? "mobile" : "desktop";
+    if(isMobileInterface){
+      inputSelect.setAttribute("aria-label", "Mobile audio input");
+      const h = getHintEl();
+      if(h && !h.textContent.startsWith("Mobile ready")) h.textContent = h.textContent.replace("Range:", "Mobile ready • Range:");
+    }
+    syncViewportHeight();
+  }
+
+  function getHintEl(){ return document.getElementById("hint"); }
+
+  function setHint(text){
+    const h = getHintEl();
+    if(!h) return;
+    h.textContent = isMobileInterface ? text.replace(/^Range:/, "Mobile ready • Range:") : text;
+  }
+
+  function clamp(v,min,max){ return Math.max(min, Math.min(max, v)); }
+  function hexToRgba(hex, alpha=1){
+    const clean = String(hex || "#000000").replace("#", "");
+    const r = parseInt(clean.slice(0,2), 16) || 0;
+    const g = parseInt(clean.slice(2,4), 16) || 0;
+    const b = parseInt(clean.slice(4,6), 16) || 0;
+    return `rgba(${r},${g},${b},${alpha})`;
+  }
+  function colorToRgba(color, alpha=1){
+    const c = String(color || "#000000").trim();
+    if(c.startsWith("#")) return hexToRgba(c, alpha);
+    const m = c.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
+    if(m) return `rgba(${m[1]},${m[2]},${m[3]},${alpha})`;
+    return c;
+  }
+
+  function t(key, alpha=1){
+    return hexToRgba((appSettings.theme && appSettings.theme[key]) || DEFAULT_THEME[key] || "#000000", alpha);
+  }
+  function meterTick(alpha=.78){ return t("meterTicks", alpha); }
+  function meterLabel(alpha=.78){ return t("meterLabels", alpha); }
+  function canvasLabel(alpha=.78){ return t("canvasLabels", alpha); }
+  function canvasGlass(alpha=.1){ return t("glassFill", alpha); }
+  function canvasGuide(alpha=.1){ return t("canvasGuide", alpha); }
+  function ringGlass(alpha=.1){ return t("ringGlass", alpha); }
+  function canvasNodeFill(alpha=.96){ return t("nodeFill", alpha); }
+  function canvasNodeStroke(alpha=.3){ return t("nodeStroke", alpha); }
+  function themeColor(key, fallbackKey="accent"){ return (appSettings.theme && appSettings.theme[key]) || DEFAULT_THEME[key] || DEFAULT_THEME[fallbackKey] || "#000000"; }
+
+  function normalizeSensitivity(v){
+    let n = Number(v);
+    if(!isFinite(n)) return 50;
+    if(n <= 2.5) n = Math.round(map(clamp(n, 0.02, 2.5), 0.02, 2.5, 0, 100));
+    return clamp(n, 0, 100);
+  }
+
+  function getNoiseGate(){
+    const pickup = normalizeSensitivity(appSettings.sensitivity) / 100;
+    const manualFloor = lerp(0.135, 0.007, Math.pow(pickup, 0.72));
+    const floor = clamp(Number(appSettings.noiseFloor) || 0, 0, 0.35);
+    const roomMultiplier = lerp(9.0, 2.2, pickup);
+    const calibratedFloor = floor > 0 ? (floor * roomMultiplier + 0.006) : 0;
+    return clamp(Math.max(manualFloor, calibratedFloor), 0.006, 0.28);
+  }
+  function getGateRelease(){
+    return getNoiseGate() * 0.58;
+  }
+  function getMinPitchConfidence(){
+    const pickup = normalizeSensitivity(appSettings.sensitivity) / 100;
+    return lerp(0.82, 0.66, pickup);
+  }
+  function updateSensitivityUI(){
+    const s = normalizeSensitivity(appSettings.sensitivity);
+    appSettings.sensitivity = s;
+    sensitivityRange.value = String(s);
+    sensitivityValue.textContent = `${Math.round(s)}%`;
+    if(calibrateStatus){
+      calibrateStatus.textContent = appSettings.noiseFloor > 0
+        ? `Saved room floor: ${(appSettings.noiseFloor*100).toFixed(2)}% RMS`
+        : "No room calibration saved yet.";
+    }
+    if(gateReadout){
+      gateReadout.textContent = `Voice gate: open ${(getNoiseGate()*100).toFixed(1)}% / close ${(getGateRelease()*100).toFixed(1)}% • pitch confidence ≥ ${Math.round(getMinPitchConfidence()*100)}%`;
+    }
+  }
+
+  function applyTheme(theme){
+    appSettings.theme = {...DEFAULT_THEME, ...(theme || {})};
+    for(const key of COLOR_KEYS){
+      document.documentElement.style.setProperty(`--${key}`, appSettings.theme[key]);
+    }
+    drawVisualizer();
+  }
+  function saveSettings(){
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(appSettings));
+  }
+  function loadSettings(){
+    try{
+      const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || localStorage.getItem("noteknower.settings.v15") || localStorage.getItem("noteknower.settings.v14") || "null");
+      if(saved){
+        appSettings.sensitivity = normalizeSensitivity(saved.sensitivity);
+        appSettings.noiseFloor = clamp(Number(saved.noiseFloor) || 0, 0, 0.35);
+        appSettings.theme = {...DEFAULT_THEME, ...(saved.theme || {})};
+      }
+    }catch(e){}
+    updateSensitivityUI();
+    applyTheme(appSettings.theme);
+  }
+  function buildColorControls(){
+    colorGrid.innerHTML = "";
+    for(const [groupName, fields] of COLOR_GROUPS){
+      const group = document.createElement("div");
+      group.className = "colorGroup";
+      const title = document.createElement("h4");
+      title.textContent = groupName;
+      group.appendChild(title);
+      for(const [key,label] of fields){
+        const row = document.createElement("div");
+        row.className = "colorRow";
+        const lab = document.createElement("label");
+        lab.htmlFor = `color_${key}`;
+        lab.textContent = label;
+        const input = document.createElement("input");
+        input.type = "color";
+        input.id = `color_${key}`;
+        input.value = appSettings.theme[key] || DEFAULT_THEME[key];
+        input.addEventListener("input", () => {
+          appSettings.theme[key] = input.value;
+          applyTheme(appSettings.theme);
+        });
+        row.append(lab,input);
+        group.appendChild(row);
+      }
+      colorGrid.appendChild(group);
+    }
+  }
+  function openSettings(){ buildColorControls(); settingsOverlay.classList.add("open"); }
+  function closeSettings(){ settingsOverlay.classList.remove("open"); }
+
+  function resizeCanvas(){
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    const r = meter.getBoundingClientRect();
+    meter.width = Math.max(1, Math.floor(r.width * dpr));
+    meter.height = Math.max(1, Math.floor(r.height * dpr));
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    drawVisualizer();
+  }
+
+  function drawVisualizer(){
+    if(currentViz === "compass") drawChromaticCompass();
+    else if(currentViz === "harmonicOrb") drawHarmonicOrb();
+    else drawMeter();
+  }
+
+
+  function currentDisplayNote(){
+    const midi = currentMidiForViz === null ? lastStableMidi : currentMidiForViz;
+    if(midi === null || midi === undefined) return "—";
+    return NOTE_NAMES[((midi % 12) + 12) % 12] + String(Math.floor(midi / 12) - 1);
+  }
+
+
+  function drawMeter(){
+    const w = meter.clientWidth;
+    const h = meter.clientHeight;
+    ctx.clearRect(0,0,w,h);
+
+    const cx = w/2;
+    const cy = h - 38;
+    const radius = Math.min(w * .43, h * .88);
+    const start = -140 * Math.PI/180;
+    const end = -40 * Math.PI/180;
+
+    ctx.lineCap = "round";
+    ctx.lineWidth = 18;
+
+    const zones = [
+      [-50,-25,hexToRgba(appSettings.theme.bad,.75)],
+      [-25,-10,hexToRgba(appSettings.theme.warn,.78)],
+      [-10, 10,hexToRgba(appSettings.theme.good,.9)],
+      [ 10, 25,hexToRgba(appSettings.theme.warn,.78)],
+      [ 25, 50,hexToRgba(appSettings.theme.bad,.75)],
+    ];
+
+    for(const [a,b,color] of zones){
+      const aa = map(a,-50,50,start,end);
+      const bb = map(b,-50,50,start,end);
+      ctx.beginPath();
+      ctx.strokeStyle = color;
+      ctx.arc(cx, cy, radius - 22, aa, bb);
+      ctx.stroke();
+    }
+
+    for(let c=-50; c<=50; c+=5){
+      const angle = map(c,-50,50,start,end);
+      const major = c % 25 === 0;
+      const inner = radius - (major ? 32 : 22);
+      const outer = radius + (major ? 4 : -1);
+      const x1 = cx + Math.cos(angle)*inner;
+      const y1 = cy + Math.sin(angle)*inner;
+      const x2 = cx + Math.cos(angle)*outer;
+      const y2 = cy + Math.sin(angle)*outer;
+      ctx.beginPath();
+      ctx.strokeStyle = major ? meterTick(.78) : meterTick(.32);
+      ctx.lineWidth = major ? 3 : 1.5;
+      ctx.moveTo(x1,y1);
+      ctx.lineTo(x2,y2);
+      ctx.stroke();
+
+      if(major){
+        ctx.save();
+        ctx.fillStyle = meterLabel(.62);
+        ctx.font = "700 13px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const lx = cx + Math.cos(angle)*(radius-55);
+        const ly = cy + Math.sin(angle)*(radius-55);
+        ctx.fillText(String(c), lx, ly);
+        ctx.restore();
+      }
+    }
+
+    ctx.beginPath();
+    ctx.strokeStyle = ringGlass(.08);
+    ctx.lineWidth = 1;
+    ctx.arc(cx, cy, radius+20, start, end);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.strokeStyle = canvasGlass(.055);
+    ctx.lineWidth = 1;
+    ctx.arc(cx, cy, radius-42, start, end);
+    ctx.stroke();
+
+    ctx.fillStyle = t("muted", .72);
+    ctx.font = "800 13px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("PERFECT", cx, 26);
+
+    ctx.save();
+    ctx.fillStyle = meterLabel(.105);
+    ctx.font = "900 96px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.shadowColor = t("readoutGlow",.18);
+    ctx.shadowBlur = 28;
+    ctx.fillText(currentDisplayNote(), cx, cy - radius * .34);
+    ctx.restore();
+  }
+
+
+
+  function drawChromaticCompass(){
+    const w = meter.clientWidth;
+    const h = meter.clientHeight;
+    ctx.clearRect(0,0,w,h);
+
+    const cx = w/2;
+    const cy = h/2 + 18;
+    const r = Math.min(w, h) * 0.405;
+    const noteR = Math.max(22, Math.min(40, r * .15));
+
+    const activeIndex = currentMidiForViz === null ? -1 : ((currentMidiForViz % 12) + 12) % 12;
+    const cents = currentCentsForViz || 0;
+    const absC = Math.abs(cents);
+    const activeColor = canvasColorForCents(absC);
+
+    ctx.save();
+
+    const halo = ctx.createRadialGradient(cx, cy, r*.1, cx, cy, r*1.7);
+    halo.addColorStop(0, t("canvasHalo",.10));
+    halo.addColorStop(.46, t("canvasHalo",.045));
+    halo.addColorStop(1, t("shadow",0));
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r*1.72, 0, Math.PI*2);
+    ctx.fill();
+
+    const ringGrad = ctx.createConicGradient(-Math.PI/2, cx, cy);
+    for(let g=0; g<12; g++){
+      const center = g / 12;
+      const span = 1 / 12;
+      ringGrad.addColorStop(Math.max(0, center - span*.50), hexToRgba(appSettings.theme.bad,.86));
+      ringGrad.addColorStop(Math.max(0, center - span*.28), hexToRgba(appSettings.theme.mid,.88));
+      ringGrad.addColorStop(Math.max(0, center - span*.14), hexToRgba(appSettings.theme.warn,.90));
+      ringGrad.addColorStop(center, hexToRgba(appSettings.theme.good,.96));
+      ringGrad.addColorStop(Math.min(1, center + span*.14), hexToRgba(appSettings.theme.warn,.90));
+      ringGrad.addColorStop(Math.min(1, center + span*.28), hexToRgba(appSettings.theme.mid,.88));
+      ringGrad.addColorStop(Math.min(1, center + span*.50), hexToRgba(appSettings.theme.bad,.86));
+    }
+    ringGrad.addColorStop(1.00, hexToRgba(appSettings.theme.good,.96));
+
+    ctx.lineCap = "round";
+    ctx.lineWidth = 16;
+    ctx.strokeStyle = ringGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI*2);
+    ctx.stroke();
+
+    for(let i=0;i<12;i++){
+      const base = -Math.PI/2 + i * Math.PI*2/12;
+      for(let t=-2;t<=2;t++){
+        const a = base + t * (Math.PI*2/12) / 5;
+        const major = t === 0;
+        const inner = r - (major ? 34 : 24);
+        const outer = r + (major ? 6 : -2);
+
+        ctx.beginPath();
+        ctx.strokeStyle = major ? canvasLabel(.70) : canvasLabel(.28);
+        ctx.lineWidth = major ? 3 : 1.25;
+        ctx.moveTo(cx + Math.cos(a)*inner, cy + Math.sin(a)*inner);
+        ctx.lineTo(cx + Math.cos(a)*outer, cy + Math.sin(a)*outer);
+        ctx.stroke();
+      }
+    }
+
+    for(let i=0;i<12;i++){
+      const angle = -Math.PI/2 + i * Math.PI*2/12;
+      const x = cx + Math.cos(angle)*r;
+      const y = cy + Math.sin(angle)*r;
+
+      const active = i === activeIndex;
+
+      ctx.beginPath();
+      ctx.fillStyle = active ? colorToRgba(activeColor,.96) : canvasNodeFill(.96);
+      ctx.strokeStyle = active ? canvasGlass(.88) : canvasNodeStroke(.30);
+      ctx.lineWidth = active ? 3 : 1.5;
+      ctx.arc(x, y, active ? noteR*1.18 : noteR, 0, Math.PI*2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = active ? appSettings.theme.activeText : canvasLabel(.83);
+      ctx.font = `${active ? "900" : "800"} ${active ? 20 : 16}px system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(NOTE_NAMES[i], x, y);
+    }
+
+    let needleAngle = -Math.PI/2;
+    if(activeIndex >= 0){
+      needleAngle = -Math.PI/2 + activeIndex * Math.PI*2/12 + (cents / 50) * (Math.PI*2/12) * .5;
+    }
+
+    const needleLen = r - 42;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(needleAngle);
+
+    ctx.shadowColor = activeColor;
+    ctx.shadowBlur = 30;
+
+    ctx.beginPath();
+    ctx.strokeStyle = activeColor;
+    ctx.lineWidth = 4;
+    ctx.lineCap = "round";
+    ctx.moveTo(0,0);
+    ctx.lineTo(needleLen,0);
+    ctx.stroke();
+
+    ctx.shadowBlur = 0;
+
+    ctx.beginPath();
+    ctx.strokeStyle = t("needleCore",.20);
+    ctx.lineWidth = 6;
+    ctx.moveTo(0,0);
+    ctx.lineTo(needleLen*.18,0);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.strokeStyle = activeColor;
+    ctx.lineWidth = 3.5;
+    ctx.moveTo(0,0);
+    ctx.lineTo(needleLen,0);
+    ctx.stroke();
+
+    ctx.shadowColor = activeColor;
+    ctx.shadowBlur = 28;
+
+    ctx.beginPath();
+    ctx.fillStyle = t("orbCore",.97);
+    ctx.arc(needleLen, 0, 12, 0, Math.PI*2);
+    ctx.fill();
+
+    ctx.restore();
+
+    ctx.fillStyle = t("muted",.9);
+    ctx.font = "800 13px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("CHROMATIC COMPASS", cx, cy);
+
+    ctx.restore();
+  }
+
+  function drawHarmonicOrb(){
+    const w = meter.clientWidth;
+    const h = meter.clientHeight;
+    ctx.clearRect(0,0,w,h);
+
+    const cx = w/2;
+    const cy = h/2 + 10;
+    const r = Math.min(w, h) * 0.39;
+    const labelR = Math.max(19, Math.min(32, r * .112));
+    const activeIndex = currentMidiForViz === null ? -1 : ((currentMidiForViz % 12) + 12) % 12;
+    const cents = currentCentsForViz || 0;
+    const absC = Math.abs(cents);
+    const orbColor = activeIndex >= 0 ? canvasColorForCents(absC) : themeColor("accent");
+    const level01 = Math.max(0, Math.min(1, currentLevelForViz || 0));
+
+    ctx.save();
+
+    const chamber = ctx.createRadialGradient(cx, cy, r*.08, cx, cy, r*1.85);
+    chamber.addColorStop(0, t("canvasHalo",.145));
+    chamber.addColorStop(.34, t("canvasHalo2",.045));
+    chamber.addColorStop(.72, t("canvasHalo",.025));
+    chamber.addColorStop(1, t("shadow",0));
+    ctx.fillStyle = chamber;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r*1.86, 0, Math.PI*2);
+    ctx.fill();
+
+    ctx.lineCap = "round";
+    ctx.lineWidth = 13;
+    const orbitGrad = ctx.createConicGradient(-Math.PI/2, cx, cy);
+    for(let g=0; g<12; g++){
+      const center = g / 12;
+      const span = 1 / 12;
+      orbitGrad.addColorStop(Math.max(0, center - span*.50), hexToRgba(appSettings.theme.bad,.78));
+      orbitGrad.addColorStop(Math.max(0, center - span*.27), hexToRgba(appSettings.theme.mid,.82));
+      orbitGrad.addColorStop(Math.max(0, center - span*.13), hexToRgba(appSettings.theme.warn,.86));
+      orbitGrad.addColorStop(center, hexToRgba(appSettings.theme.good,.96));
+      orbitGrad.addColorStop(Math.min(1, center + span*.13), hexToRgba(appSettings.theme.warn,.86));
+      orbitGrad.addColorStop(Math.min(1, center + span*.27), hexToRgba(appSettings.theme.mid,.82));
+      orbitGrad.addColorStop(Math.min(1, center + span*.50), hexToRgba(appSettings.theme.bad,.78));
+    }
+    orbitGrad.addColorStop(1, hexToRgba(appSettings.theme.good,.96));
+
+    ctx.strokeStyle = orbitGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI*2);
+    ctx.stroke();
+
+    ctx.strokeStyle = ringGlass(.10);
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r + 26, 0, Math.PI*2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * .43, 0, Math.PI*2);
+    ctx.stroke();
+
+    for(let i=1;i<=4;i++){
+      ctx.beginPath();
+      ctx.strokeStyle = canvasGuide(0.045 + i*.018);
+      ctx.lineWidth = 1;
+      ctx.arc(cx, cy, r * (i/4) * .78, 0, Math.PI*2);
+      ctx.stroke();
+    }
+
+    for(let i=0;i<12;i++){
+      const base = -Math.PI/2 + i * Math.PI*2/12;
+      for(let t=-2;t<=2;t++){
+        const a = base + t * (Math.PI*2/12) / 5;
+        const major = t === 0;
+        ctx.beginPath();
+        ctx.strokeStyle = major ? canvasLabel(.68) : canvasLabel(.25);
+        ctx.lineWidth = major ? 3 : 1.15;
+        ctx.moveTo(cx + Math.cos(a)*(r - (major ? 35 : 25)), cy + Math.sin(a)*(r - (major ? 35 : 25)));
+        ctx.lineTo(cx + Math.cos(a)*(r + (major ? 9 : 1)), cy + Math.sin(a)*(r + (major ? 9 : 1)));
+        ctx.stroke();
+      }
+    }
+
+    for(let i=0;i<12;i++){
+      const angle = -Math.PI/2 + i * Math.PI*2/12;
+      const x = cx + Math.cos(angle)*r;
+      const y = cy + Math.sin(angle)*r;
+      const active = i === activeIndex;
+
+      ctx.beginPath();
+      ctx.fillStyle = active ? orbColor : canvasNodeFill(.96);
+      ctx.strokeStyle = active ? canvasGlass(.92) : canvasNodeStroke(.31);
+      ctx.lineWidth = active ? 3 : 1.45;
+      ctx.shadowColor = active ? orbColor : "transparent";
+      ctx.shadowBlur = active ? 20 : 0;
+      ctx.arc(x, y, active ? labelR*1.19 : labelR, 0, Math.PI*2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      ctx.fillStyle = active ? appSettings.theme.activeText : canvasLabel(.83);
+      ctx.font = `${active ? "900" : "800"} ${active ? 18 : 14}px system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(NOTE_NAMES[i], x, y);
+    }
+
+    let orbAngle = -Math.PI/2;
+    if(activeIndex >= 0){
+      orbAngle = -Math.PI/2 + activeIndex * Math.PI*2/12 + (cents / 50) * (Math.PI*2/12) * .5;
+    }
+    const travel = activeIndex >= 0 ? r * .78 * Math.pow(level01, .58) : 0;
+    const ox = cx + Math.cos(orbAngle) * travel;
+    const oy = cy + Math.sin(orbAngle) * travel;
+
+    if(activeIndex >= 0 && travel > 3){
+      const beam = ctx.createLinearGradient(cx, cy, ox, oy);
+      beam.addColorStop(0, t("orbBeamStart", .03));
+      beam.addColorStop(1, colorToRgba(orbColor, .42));
+      ctx.beginPath();
+      ctx.strokeStyle = beam;
+      ctx.lineWidth = 5;
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(ox, oy);
+      ctx.stroke();
+    }
+
+    ctx.beginPath();
+    ctx.fillStyle = t("homeFill",.04);
+    ctx.strokeStyle = t("homeStroke",.15);
+    ctx.lineWidth = 2;
+    ctx.arc(cx, cy, 28, 0, Math.PI*2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.fillStyle = t("hubFill",.68);
+    ctx.shadowColor = t("canvasHalo",.68);
+    ctx.shadowBlur = 24;
+    ctx.arc(cx, cy, 7, 0, Math.PI*2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    const orbSize = 17 + level01 * 15;
+    const aura = ctx.createRadialGradient(ox, oy, 1, ox, oy, orbSize*4.2);
+    aura.addColorStop(0, colorToRgba(orbColor, .78));
+    aura.addColorStop(.35, colorToRgba(orbColor, .22));
+    aura.addColorStop(1, t("shadow",0));
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(ox, oy, orbSize*4.2, 0, Math.PI*2);
+    ctx.fill();
+
+    const body = ctx.createRadialGradient(ox - orbSize*.35, oy - orbSize*.38, orbSize*.15, ox, oy, orbSize*1.35);
+    body.addColorStop(0, t("orbHighlight",.98));
+    body.addColorStop(.18, t("orbCore",.95));
+    body.addColorStop(.56, orbColor);
+    body.addColorStop(1, t("orbDark",.96));
+    ctx.shadowColor = orbColor;
+    ctx.shadowBlur = 34 + level01*32;
+    ctx.fillStyle = body;
+    ctx.beginPath();
+    ctx.arc(ox, oy, orbSize, 0, Math.PI*2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    ctx.strokeStyle = canvasGlass(.72);
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(ox, oy, orbSize, 0, Math.PI*2);
+    ctx.stroke();
+
+    ctx.fillStyle = t("muted",.9);
+    ctx.font = "800 13px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("NoteKnower", cx, cy - r - 46);
+
+    ctx.fillStyle = canvasLabel(.78);
+    ctx.font = "800 15px system-ui, sans-serif";
+    const noteText = currentMidiForViz === null ? "center = silence" : `${NOTE_NAMES[activeIndex]}  ${cents >= 0 ? "+" : ""}${Math.round(cents)}¢  •  level ${Math.round(level01*100)}%`;
+    ctx.fillText(noteText, cx, cy + r + 48);
+
+    ctx.restore();
+  }
+
+  function map(v,inMin,inMax,outMin,outMax){
+    return outMin + ((v-inMin)/(inMax-inMin))*(outMax-outMin);
+  }
+
+  async function enumerateInputs(){
+    if(!navigator.mediaDevices?.enumerateDevices) return;
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    const inputs = devices.filter(d => d.kind === "audioinput");
+    const current = inputSelect.value;
+    inputSelect.innerHTML = "";
+    for(const [i,d] of inputs.entries()){
+      const opt = document.createElement("option");
+      opt.value = d.deviceId;
+      opt.textContent = d.label || `Microphone ${i+1}`;
+      inputSelect.appendChild(opt);
+    }
+    if(current && [...inputSelect.options].some(o => o.value === current)) inputSelect.value = current;
+  }
+
+  async function start(deviceId = ""){
+    stop();
+    const constraints = {
+      audio: {
+        deviceId: deviceId ? { exact: deviceId } : undefined,
+        echoCancellation: false,
+        noiseSuppression: true,
+        autoGainControl: false,
+        channelCount: 1
+      }
+    };
+
+    stream = await navigator.mediaDevices.getUserMedia(constraints);
+    await enumerateInputs();
+
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint:"interactive" });
+    if(audioCtx.state === "suspended") await audioCtx.resume();
+    sampleRate = audioCtx.sampleRate;
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 4096;
+    analyser.smoothingTimeConstant = 0;
+    source = audioCtx.createMediaStreamSource(stream);
+    source.connect(analyser);
+    buffer = new Float32Array(analyser.fftSize);
+
+    allowBtn.textContent = "Listening";
+    allowBtn.classList.add("active");
+    subEl.textContent = "Listening… play a note.";
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function stop(){
+    if(rafId) cancelAnimationFrame(rafId);
+    rafId = null;
+    if(source) try{ source.disconnect(); }catch(e){}
+    source = null;
+    if(stream) stream.getTracks().forEach(t => t.stop());
+    stream = null;
+    if(audioCtx) audioCtx.close();
+    audioCtx = null;
+    signalGateOpen = false;
+    smoothedLevel = 0;
+    gateOpenFrames = 0;
+    gateClosedFrames = 0;
+    pitchConfidenceFrames = 0;
+    calibratingNoise = false;
+    calibrationSamples = [];
+    if(calibrateNoiseBtn) calibrateNoiseBtn.disabled = false;
+  }
+
+  function rms(buf){
+    let sum = 0;
+    for(let i=0;i<buf.length;i++) sum += buf[i]*buf[i];
+    return Math.sqrt(sum / buf.length);
+  }
+
+  function detectPitch(buf, sr){
+    const level = rms(buf);
+    const noiseGate = getNoiseGate();
+    if(level < noiseGate) return null;
+
+    const clipped = new Float32Array(buf.length);
+    const threshold = level * 0.42;
+    for(let i=0;i<buf.length;i++){
+      const v = buf[i];
+      clipped[i] = Math.abs(v) < threshold ? 0 : v;
+    }
+
+    const minFreq = 24;     
+    const maxFreq = 4300;  
+    const minLag = Math.floor(sr / maxFreq);
+    const maxLag = Math.min(Math.floor(sr / minFreq), Math.floor(buf.length / 2));
+
+    let bestLag = -1;
+    let bestCorr = 0;
+
+    let prev = 1;
+    let found = false;
+    for(let lag=minLag; lag<=maxLag; lag++){
+      let sum = 0, e1 = 0, e2 = 0;
+      const n = buf.length - lag;
+      for(let i=0;i<n;i++){
+        const a = clipped[i];
+        const b = clipped[i+lag];
+        sum += a*b;
+        e1 += a*a;
+        e2 += b*b;
+      }
+      const corr = sum / Math.sqrt((e1*e2) || 1);
+
+      if(corr > 0.72 && corr > prev && lag > minLag + 1){
+        let nextSum = 0, ne1 = 0, ne2 = 0;
+        const n2 = buf.length - (lag+1);
+        for(let j=0;j<n2;j++){
+          const a = clipped[j];
+          const b = clipped[j+lag+1];
+          nextSum += a*b;
+          ne1 += a*a;
+          ne2 += b*b;
+        }
+        const next = nextSum / Math.sqrt((ne1*ne2) || 1);
+        if(corr > next){
+          bestLag = lag;
+          bestCorr = corr;
+          found = true;
+          break;
+        }
+      }
+      if(corr > bestCorr){
+        bestCorr = corr;
+        bestLag = lag;
+      }
+      prev = corr;
+    }
+
+    if(!found && bestCorr < getMinPitchConfidence()) return null;
+
+    let refinedLag = bestLag;
+    if(bestLag > minLag && bestLag < maxLag){
+      const c = l => {
+        let sum = 0, e1 = 0, e2 = 0;
+        const n = buf.length - l;
+        for(let i=0;i<n;i++){
+          const a = clipped[i];
+          const b = clipped[i+l];
+          sum += a*b; e1 += a*a; e2 += b*b;
+        }
+        return sum / Math.sqrt((e1*e2) || 1);
+      };
+      const y0 = c(bestLag-1), y1 = c(bestLag), y2 = c(bestLag+1);
+      const denom = y0 - 2*y1 + y2;
+      if(Math.abs(denom) > 1e-6){
+        refinedLag = bestLag + 0.5*(y0-y2)/denom;
+      }
+    }
+
+    const freq = sr / refinedLag;
+    if(!isFinite(freq) || freq < 24 || freq > 4300) return null;
+    return { freq, confidence: bestCorr, level };
+  }
+
+  function freqToMidi(freq){
+    return 69 + 12 * Math.log2(freq / 440);
+  }
+
+  function midiToFreq(midi){
+    return 440 * Math.pow(2, (midi - 69) / 12);
+  }
+
+  function noteName(midi){
+    const n = ((midi % 12) + 12) % 12;
+    const octave = Math.floor(midi / 12) - 1;
+    return `${NOTE_NAMES[n]}<span class="octave">${octave}</span>`;
+  }
+
+  function notePlain(midi){
+    if(midi === null || midi === undefined || !isFinite(midi)) return "—";
+    const n = ((midi % 12) + 12) % 12;
+    const octave = Math.floor(midi / 12) - 1;
+    return `${NOTE_NAMES[n]}${octave}`;
+  }
+
+  function setCurrentNoteIndicators(midi, color){
+    const label = notePlain(midi);
+    currentNoteLeftEl.textContent = label;
+    currentNoteRightEl.textContent = label;
+    const finalColor = color || "var(--text)";
+    currentNoteLeftEl.style.color = finalColor;
+    currentNoteRightEl.style.color = finalColor;
+  }
+
+  function lerp(a,b,t){
+    return a + (b-a) * Math.max(0, Math.min(1, t));
+  }
+
+  function hexToRgb(hex){
+    const clean = hex.replace("#", "");
+    return {
+      r: parseInt(clean.slice(0,2), 16),
+      g: parseInt(clean.slice(2,4), 16),
+      b: parseInt(clean.slice(4,6), 16)
+    };
+  }
+
+  function mixHex(a,b,t){
+    const ca = hexToRgb(a);
+    const cb = hexToRgb(b);
+    const r = Math.round(lerp(ca.r, cb.r, t));
+    const g = Math.round(lerp(ca.g, cb.g, t));
+    const bl = Math.round(lerp(ca.b, cb.b, t));
+    return `rgb(${r},${g},${bl})`;
+  }
+
+  function canvasColorForCents(absCents){
+    const c = Math.max(0, Math.min(50, absCents));
+    const t = appSettings.theme;
+    if(c <= 10) return mixHex(t.good, t.good, 0);
+    if(c <= 25) return mixHex(t.good, t.warn, (c - 10) / 15);
+    if(c <= 38) return mixHex(t.warn, t.mid, (c - 25) / 13);
+    return mixHex(t.mid, t.bad, (c - 38) / 12);
+  }
+
+  function colorForCents(absCents){
+    return canvasColorForCents(absCents);
+  }
+
+  function tick(){
+    analyser.getFloatTimeDomainData(buffer);
+    const rawLevel = rms(buffer);
+
+    if(calibratingNoise){
+      calibrationSamples.push(rawLevel);
+      const pct = Math.min(100, Math.round((calibrationSamples.length / calibrationFrameTarget) * 100));
+      if(calibrateStatus) calibrateStatus.textContent = `Calibrating room noise… ${pct}%`;
+      if(calibrationSamples.length >= calibrationFrameTarget){
+        const sorted = calibrationSamples.slice().sort((a,b)=>a-b);
+        const p80 = sorted[Math.floor(sorted.length * 0.80)] || 0;
+        const avg = sorted.reduce((a,b)=>a+b,0) / Math.max(1, sorted.length);
+        appSettings.noiseFloor = clamp(Math.max(avg, p80), 0, 0.35);
+        calibratingNoise = false;
+        calibrationSamples = [];
+        if(calibrateNoiseBtn) calibrateNoiseBtn.disabled = false;
+        updateSensitivityUI();
+        saveSettings();
+      }
+    }
+
+    const noiseGate = getNoiseGate();
+    const closeGate = getGateRelease();
+    if(signalGateOpen){
+      if(rawLevel < closeGate){
+        gateClosedFrames++;
+        if(gateClosedFrames >= 8){ signalGateOpen = false; gateOpenFrames = 0; }
+      } else {
+        gateClosedFrames = 0;
+      }
+    } else {
+      if(rawLevel >= noiseGate){
+        gateOpenFrames++;
+        if(gateOpenFrames >= 4){ signalGateOpen = true; gateClosedFrames = 0; }
+      } else {
+        gateOpenFrames = 0;
+      }
+    }
+
+    const normalizedLevel = signalGateOpen ? clamp((rawLevel - closeGate) / Math.max(0.03, 0.24 - closeGate), 0, 1) : 0;
+    smoothedLevel = signalGateOpen ? (smoothedLevel * 0.86 + normalizedLevel * 0.14) : (smoothedLevel * 0.58);
+    let hit = signalGateOpen ? detectPitch(buffer, sampleRate) : null;
+    if(hit && hit.confidence < getMinPitchConfidence()) hit = null;
+    if(hit) pitchConfidenceFrames++; else pitchConfidenceFrames = 0;
+    if(hit && pitchConfidenceFrames < 3) hit = null;
+
+    const lvl = Math.round(smoothedLevel * 100);
+    currentLevelForViz = smoothedLevel;
+    levelFill.style.width = `${lvl}%`;
+
+    if(!hit){
+      silenceFrames++;
+      if(silenceFrames > 10){
+        subEl.textContent = signalGateOpen ? "Waiting for stable voiced pitch…" : "Silence gate closed. Sing closer/louder or raise Voice Pickup.";
+        currentMidiForViz = null;
+        currentCentsForViz = 0;
+        currentLevelForViz = smoothedLevel;
+        needleEl.style.transform = `translateX(-50%) rotate(0deg)`;
+        centsEl.textContent = "0¢";
+        centsEl.style.color = "var(--text)";
+        setCurrentNoteIndicators(null, "var(--text)");
+        drawVisualizer();
+      }
+      rafId = requestAnimationFrame(tick);
+      return;
+    }
+
+    silenceFrames = 0;
+
+    const rawMidi = freqToMidi(hit.freq);
+    let nearestMidi = Math.round(rawMidi);
+    nearestMidi = Math.max(MIN_MIDI, Math.min(MAX_MIDI, nearestMidi));
+    const targetFreq = midiToFreq(nearestMidi);
+    let cents = 1200 * Math.log2(hit.freq / targetFreq);
+    cents = Math.max(-50, Math.min(50, cents));
+
+    // Stability: hold note until candidate persists, reducing flicker near boundaries.
+    if(nearestMidi === lastSeenMidi) stableFrames++;
+    else { lastSeenMidi = nearestMidi; stableFrames = 0; }
+
+    if(lastStableMidi === null || stableFrames >= 2 || Math.abs(nearestMidi - lastStableMidi) > 1){
+      lastStableMidi = nearestMidi;
+    }
+
+    // Recompute cents against held note for visual continuity.
+    const stableTarget = midiToFreq(lastStableMidi);
+    cents = 1200 * Math.log2(hit.freq / stableTarget);
+    cents = Math.max(-50, Math.min(50, cents));
+
+    smoothedFreq = smoothedFreq ? smoothedFreq * 0.78 + hit.freq * 0.22 : hit.freq;
+    smoothedCents = smoothedCents * 0.72 + cents * 0.28;
+
+    const absC = Math.abs(smoothedCents);
+    const color = colorForCents(absC);
+    const angle = map(smoothedCents, -50, 50, -50, 50);
+
+    noteEl.innerHTML = noteName(lastStableMidi);
+    subEl.textContent = `${smoothedFreq.toFixed(2)} Hz  •  target ${midiToFreq(lastStableMidi).toFixed(2)} Hz`;
+    centsEl.textContent = `${smoothedCents >= 0 ? "+" : ""}${Math.round(smoothedCents)}¢`;
+    centsEl.style.color = color;
+    setCurrentNoteIndicators(lastStableMidi, color);
+    currentMidiForViz = lastStableMidi;
+    currentCentsForViz = smoothedCents;
+
+    if(currentViz === "meter"){
+      needleEl.style.display = "block";
+      needleEl.style.transform = `translateX(-50%) rotate(${angle}deg)`;
+      needleEl.style.background = `linear-gradient(180deg,color-mix(in srgb, var(--glassFill) 20%, transparent),${color} 16%, ${color})`;
+      needleEl.style.boxShadow = `0 0 30px ${color}`;
+    } else {
+      needleEl.style.display = "none";
+    }
+    drawVisualizer();
+
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function switchVisualizer(dir){
+    vizIndex = (vizIndex + dir + visualizers.length) % visualizers.length;
+    currentViz = visualizers[vizIndex];
+    needleEl.style.display = currentViz === "meter" ? "block" : "none";
+    if(currentViz === "meter"){
+      setHint("Classic Meter View: centered needle means the note is in tune or silent, the angle and color show note accuracy.");
+    }  else if(currentViz === "compass") {
+      setHint("Chromatic Compass View: No movement means silence, angle and color show note accuracy.");
+    } else {
+      setHint("NoteKnower View: center means silence, distance means loudness, angle and color show note accuracy.");
+    }
+    drawVisualizer();
+  }
+
+
+  settingsBtn.addEventListener("click", openSettings);
+  closeSettingsBtn.addEventListener("click", closeSettings);
+  settingsOverlay.addEventListener("click", e => { if(e.target === settingsOverlay) closeSettings(); });
+  window.addEventListener("keydown", e => { if(e.key === "Escape") closeSettings(); });
+  sensitivityRange.addEventListener("input", () => {
+    appSettings.sensitivity = normalizeSensitivity(sensitivityRange.value);
+    signalGateOpen = false;
+    smoothedLevel = 0;
+    gateOpenFrames = 0;
+    gateClosedFrames = 0;
+    pitchConfidenceFrames = 0;
+    updateSensitivityUI();
+    saveSettings();
+  });
+  calibrateNoiseBtn.addEventListener("click", async () => {
+    if(!stream){
+      try{ await start(inputSelect.value); }
+      catch(err){ subEl.textContent = "Microphone permission is required before room calibration."; return; }
+    }
+    calibrationSamples = [];
+    calibratingNoise = true;
+    signalGateOpen = false;
+    smoothedLevel = 0;
+    gateOpenFrames = 0;
+    gateClosedFrames = 0;
+    pitchConfidenceFrames = 0;
+    calibrateNoiseBtn.disabled = true;
+    calibrateStatus.textContent = "Calibrating room noise… stay silent.";
+  });
+  saveThemeBtn.addEventListener("click", () => {
+    saveSettings();
+    saveThemeBtn.textContent = "Saved";
+    setTimeout(() => saveThemeBtn.textContent = "Save custom theme", 900);
+  });
+  resetThemeBtn.addEventListener("click", () => {
+    appSettings.theme = {...DEFAULT_THEME};
+    buildColorControls();
+    applyTheme(appSettings.theme);
+    saveSettings();
+  });
+
+  prevVizBtn.addEventListener("click", () => switchVisualizer(-1));
+  nextVizBtn.addEventListener("click", () => switchVisualizer(1));
+
+  meter.addEventListener("touchstart", e => {
+    if(!isMobileInterface || e.touches.length !== 1) return;
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+    touchStartTime = performance.now();
+  }, {passive:true});
+  meter.addEventListener("touchend", e => {
+    if(!isMobileInterface || !touchStartTime || e.changedTouches.length !== 1) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    const dt = performance.now() - touchStartTime;
+    touchStartTime = 0;
+    if(dt < 550 && Math.abs(dx) > 62 && Math.abs(dx) > Math.abs(dy) * 1.45){
+      switchVisualizer(dx < 0 ? 1 : -1);
+    }
+  }, {passive:true});
+
+  allowBtn.addEventListener("click", async () => {
+    try{
+      if(stream){
+        stop();
+        allowBtn.textContent = "Allow";
+        allowBtn.classList.remove("active");
+        noteEl.textContent = "—";
+        subEl.textContent = "Paused.";
+        currentMidiForViz = null;
+        currentCentsForViz = 0;
+        currentLevelForViz = 0;
+        drawVisualizer();
+        return;
+      }
+      await start(inputSelect.value);
+    }catch(err){
+      console.error(err);
+      subEl.textContent = "Microphone permission or input failed.";
+      allowBtn.textContent = "Allow";
+      allowBtn.classList.remove("active");
+    }
+  });
+
+  inputSelect.addEventListener("change", async () => {
+    if(stream){
+      try{ await start(inputSelect.value); }
+      catch(err){ console.error(err); subEl.textContent = "Could not switch input."; }
+    }
+  });
+
+  if(navigator.mediaDevices?.addEventListener){
+    navigator.mediaDevices.addEventListener("devicechange", enumerateInputs);
+  }
+
+  window.addEventListener("resize", () => { detectMobileInterface(); resizeCanvas(); });
+  window.addEventListener("orientationchange", () => setTimeout(() => { detectMobileInterface(); resizeCanvas(); }, 220));
+  if(window.visualViewport) window.visualViewport.addEventListener("resize", () => { syncViewportHeight(); resizeCanvas(); });
+  if(mobileMedia?.addEventListener) mobileMedia.addEventListener("change", () => { detectMobileInterface(); resizeCanvas(); });
+  else if(mobileMedia?.addListener) mobileMedia.addListener(() => { detectMobileInterface(); resizeCanvas(); });
+  detectMobileInterface();
+  loadSettings();
+  buildColorControls();
+  resizeCanvas();
+  setHint("Range: A0–C8 keyboard notes, with exact in-between cents detection.");
+  enumerateInputs().catch(()=>{});
+})();
+</script>
+</body>
+</html>

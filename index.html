@@ -495,16 +495,73 @@
     .needle{height:calc(clamp(240px, 43svh, 380px) - 54px)}
   }
 
+  /* Mobile browser layout: always stacked, touch-sized, and scroll-safe. */
+  body.is-mobile .topbar{
+    height:auto;
+    min-height:0;
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    justify-content:flex-start;
+    gap:10px;
+    padding-top:12px;
+    padding-bottom:12px;
+  }
+  body.is-mobile .brand{
+    width:100%;
+    justify-content:center;
+    align-items:center;
+  }
+  body.is-mobile .brand h1{
+    width:100%;
+    display:flex;
+    justify-content:center;
+  }
+  body.is-mobile .nk-title-image{
+    max-width:min(78vw, 320px);
+    height:auto;
+    display:block;
+  }
+  body.is-mobile .controls{
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    justify-content:flex-start;
+    gap:8px;
+  }
+  body.is-mobile .crux-brand{
+    order:0;
+    width:100%;
+    text-align:center;
+    white-space:normal;
+    line-height:1.25;
+    font-size:11px;
+  }
+  body.is-mobile #allowBtn,
+  body.is-mobile #inputSelect,
+  body.is-mobile .settingsBtn{
+    order:1;
+    width:100%;
+    min-width:0;
+    flex:0 0 auto;
+  }
+  body.is-mobile #inputSelect{order:2;}
+  body.is-mobile .settingsBtn{order:3;}
+  body.is-mobile main{
+    min-height:auto;
+    padding-top:10px;
+  }
+
   @media (orientation:landscape) and (max-height:560px){
-    body.is-mobile .topbar{min-height:58px; flex-direction:row; align-items:center}
-    body.is-mobile .brand span{display:none}
-    body.is-mobile main{min-height:calc(100svh - 58px); padding-top:8px; padding-bottom:8px}
-    body.is-mobile .tuner{padding:12px 54px; min-height:auto}
-    body.is-mobile .readout{position:absolute; left:70px; right:70px; top:10px; z-index:1}
+    body.is-mobile .topbar{flex-direction:column; align-items:stretch}
+    body.is-mobile main{min-height:auto; padding-top:8px; padding-bottom:8px}
+    body.is-mobile .tuner{padding:12px; min-height:auto}
+    body.is-mobile .readout{position:relative; left:auto; right:auto; top:auto; z-index:1}
     body.is-mobile .note{font-size:44px}
     body.is-mobile .sub{font-size:12px; margin-top:4px}
-    body.is-mobile .meterWrap{height:calc(100svh - 188px); min-height:190px; margin-top:22px}
-    body.is-mobile .statusRow{grid-template-columns:1fr auto 1fr; gap:8px; margin-top:2px}
+    body.is-mobile .meterWrap{height:calc(100svh - 260px); min-height:190px; margin-top:12px}
+    body.is-mobile .statusRow{grid-template-columns:1fr; gap:8px; margin-top:2px}
     body.is-mobile .level{margin-top:8px}
     body.is-mobile .hint{display:none}
   }
@@ -772,11 +829,12 @@
 
   function getNoiseGate(){
     const pickup = normalizeSensitivity(appSettings.sensitivity) / 100;
-    const manualFloor = lerp(0.135, 0.007, Math.pow(pickup, 0.72));
+    const mobileSoftener = isMobileInterface ? 0.42 : 1;
+    const manualFloor = lerp(0.135, 0.007, Math.pow(pickup, 0.72)) * mobileSoftener;
     const floor = clamp(Number(appSettings.noiseFloor) || 0, 0, 0.35);
-    const roomMultiplier = lerp(9.0, 2.2, pickup);
-    const calibratedFloor = floor > 0 ? (floor * roomMultiplier + 0.006) : 0;
-    return clamp(Math.max(manualFloor, calibratedFloor), 0.006, 0.28);
+    const roomMultiplier = isMobileInterface ? lerp(5.0, 1.6, pickup) : lerp(9.0, 2.2, pickup);
+    const calibratedFloor = floor > 0 ? (floor * roomMultiplier + (isMobileInterface ? 0.003 : 0.006)) : 0;
+    return clamp(Math.max(manualFloor, calibratedFloor), isMobileInterface ? 0.003 : 0.006, 0.28);
   }
   function getGateRelease(){
     return getNoiseGate() * 0.58;
@@ -1295,48 +1353,100 @@
 
   async function enumerateInputs(){
     if(!navigator.mediaDevices?.enumerateDevices) return;
-    const devices = await navigator.mediaDevices.enumerateDevices();
-    const inputs = devices.filter(d => d.kind === "audioinput");
-    const current = inputSelect.value;
-    inputSelect.innerHTML = "";
-    for(const [i,d] of inputs.entries()){
-      const opt = document.createElement("option");
-      opt.value = d.deviceId;
-      opt.textContent = d.label || `Microphone ${i+1}`;
-      inputSelect.appendChild(opt);
+    try{
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const inputs = devices.filter(d => d.kind === "audioinput");
+      const current = inputSelect.value;
+      inputSelect.innerHTML = "";
+
+      if(!inputs.length){
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "Default microphone";
+        inputSelect.appendChild(opt);
+        return;
+      }
+
+      for(const [i,d] of inputs.entries()){
+        const opt = document.createElement("option");
+        opt.value = d.deviceId || "";
+        opt.textContent = d.label || `Microphone ${i+1}`;
+        inputSelect.appendChild(opt);
+      }
+      if(current && [...inputSelect.options].some(o => o.value === current)) inputSelect.value = current;
+    }catch(err){
+      console.warn("Could not enumerate microphones", err);
     }
-    if(current && [...inputSelect.options].some(o => o.value === current)) inputSelect.value = current;
+  }
+
+  function buildAudioConstraints(deviceId = "", preferMobileSafe = isMobileInterface){
+    const audio = {
+      echoCancellation: false,
+      noiseSuppression: false,
+      autoGainControl: false,
+      channelCount: { ideal: 1 }
+    };
+
+    if(deviceId && !preferMobileSafe) audio.deviceId = { exact: deviceId };
+    else if(deviceId) audio.deviceId = { ideal: deviceId };
+
+    return { audio };
+  }
+
+  async function getMicStream(deviceId = ""){
+    const attempts = [];
+    if(deviceId && !isMobileInterface) attempts.push(buildAudioConstraints(deviceId, false));
+    if(deviceId) attempts.push(buildAudioConstraints(deviceId, true));
+    attempts.push(buildAudioConstraints("", true));
+    attempts.push({ audio: true });
+
+    let lastErr = null;
+    for(const constraints of attempts){
+      try{
+        return await navigator.mediaDevices.getUserMedia(constraints);
+      }catch(err){
+        lastErr = err;
+      }
+    }
+    throw lastErr || new Error("No microphone stream available.");
   }
 
   async function start(deviceId = ""){
     stop();
-    const constraints = {
-      audio: {
-        deviceId: deviceId ? { exact: deviceId } : undefined,
-        echoCancellation: false,
-        noiseSuppression: true,
-        autoGainControl: false,
-        channelCount: 1
-      }
-    };
+    if(!window.isSecureContext && location.protocol !== "file:"){
+      throw new Error("Microphone access requires HTTPS or localhost.");
+    }
 
-    stream = await navigator.mediaDevices.getUserMedia(constraints);
-    await enumerateInputs();
+    allowBtn.disabled = true;
+    allowBtn.textContent = "Starting…";
+    subEl.textContent = isMobileInterface ? "Starting mobile microphone…" : "Starting microphone…";
 
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint:"interactive" });
-    if(audioCtx.state === "suspended") await audioCtx.resume();
-    sampleRate = audioCtx.sampleRate;
-    analyser = audioCtx.createAnalyser();
-    analyser.fftSize = 4096;
-    analyser.smoothingTimeConstant = 0;
-    source = audioCtx.createMediaStreamSource(stream);
-    source.connect(analyser);
-    buffer = new Float32Array(analyser.fftSize);
+    try{
+      stream = await getMicStream(deviceId);
+      await enumerateInputs();
 
-    allowBtn.textContent = "Listening";
-    allowBtn.classList.add("active");
-    subEl.textContent = "Listening… play a note.";
-    rafId = requestAnimationFrame(tick);
+      const AudioCtor = window.AudioContext || window.webkitAudioContext;
+      if(!AudioCtor) throw new Error("Web Audio is not supported in this browser.");
+      audioCtx = new AudioCtor({ latencyHint:"interactive" });
+      source = audioCtx.createMediaStreamSource(stream);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 4096;
+      analyser.smoothingTimeConstant = 0;
+      source.connect(analyser);
+      if(audioCtx.state === "suspended") await audioCtx.resume();
+      sampleRate = audioCtx.sampleRate;
+      buffer = new Float32Array(analyser.fftSize);
+
+      allowBtn.textContent = "Listening";
+      allowBtn.classList.add("active");
+      subEl.textContent = isMobileInterface ? "Mobile mic live… play or sing a steady note." : "Listening… play a note.";
+      rafId = requestAnimationFrame(tick);
+    }catch(err){
+      stop();
+      throw err;
+    }finally{
+      allowBtn.disabled = false;
+    }
   }
 
   function stop(){
@@ -1724,7 +1834,7 @@
       await start(inputSelect.value);
     }catch(err){
       console.error(err);
-      subEl.textContent = "Microphone permission or input failed.";
+      subEl.textContent = err?.message || "Microphone permission or input failed.";
       allowBtn.textContent = "Allow";
       allowBtn.classList.remove("active");
     }
